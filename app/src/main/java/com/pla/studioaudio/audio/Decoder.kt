@@ -22,12 +22,13 @@ object Decoder {
             if (mime.startsWith("audio/")) { trackIndex = i; format = f; break }
         }
         require(trackIndex >= 0 && format != null) { "Berkas tidak berisi audio" }
+        val fmt = format!!
         extractor.selectTrack(trackIndex)
-        val mime = format.getString(MediaFormat.KEY_MIME)!!
-        val srcRate = format.getInteger(MediaFormat.KEY_SAMPLE_RATE)
-        val channels = format.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
+        val mime = fmt.getString(MediaFormat.KEY_MIME)!!
+        val srcRate = fmt.getInteger(MediaFormat.KEY_SAMPLE_RATE)
+        val channels = fmt.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
         val codec = MediaCodec.createDecoderByType(mime)
-        codec.configure(format, null, null, 0)
+        codec.configure(fmt, null, null, 0)
         codec.start()
 
         val chunks = ArrayList<FloatArray>()

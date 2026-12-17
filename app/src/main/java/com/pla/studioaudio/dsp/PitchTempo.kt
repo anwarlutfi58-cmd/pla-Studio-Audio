@@ -137,7 +137,7 @@ fun detectPitchHz(mono: FloatArray, sampleRate: Int): Double {
     if (energy / n < 1e-6) return 0.0
     val minLag = sampleRate / 1000
     val maxLag = (sampleRate / 60).coerceAtMost(n / 2)
-    var bestLag = -1
+    val corrs = DoubleArray(maxLag + 1)
     var bestCorr = 0.0
     var lag = minLag
     while (lag <= maxLag) {
@@ -149,10 +149,19 @@ fun detectPitchHz(mono: FloatArray, sampleRate: Int): Double {
             i += 2
         }
         val c = if (norm > 0) corr / norm else 0.0
-        if (c > bestCorr) { bestCorr = c; bestLag = lag }
+        corrs[lag] = c
+        if (c > bestCorr) bestCorr = c
         lag++
     }
-    if (bestLag <= 0 || bestCorr < 0.35) return 0.0
+    if (bestCorr < 0.35) return 0.0
+    // Lag terkecil yang hampir sebaik puncak: cegah lompat sub-oktaf.
+    var bestLag = -1
+    lag = minLag
+    while (lag <= maxLag) {
+        if (corrs[lag] >= bestCorr * 0.92) { bestLag = lag; break }
+        lag++
+    }
+    if (bestLag <= 0) return 0.0
     // Interpolasi parabolik untuk ketelitian sub-sampel.
     return sampleRate.toDouble() / bestLag
 }

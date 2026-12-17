@@ -408,8 +408,8 @@ class GuitarRig(sr: Int) : StereoFx(sr) {
             val level = maxOf(abs(l), abs(r))
             gateEnv = if (level > gateEnv) level
                       else gateRelease * gateEnv + (1 - gateRelease) * level
-            val gateGain = if (gateEnv > gateThr) 1.0
-                           else (gateEnv / (gateThr + 1e-9)).coerceIn(0.0, 1.0)
+            val gateRatio = (gateEnv / (gateThr + 1e-9)).coerceIn(0.0, 1.0)
+            val gateGain = if (gateEnv > gateThr) 1.0 else gateRatio * gateRatio
             l *= gateGain; r *= gateGain
             // Overdrive asimetris khas ampli tabung.
             l = tanh(l * drive) + 0.18 * tanh(l * drive * 2.0)
