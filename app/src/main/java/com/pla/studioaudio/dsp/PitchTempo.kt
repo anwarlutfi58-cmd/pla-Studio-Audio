@@ -154,11 +154,15 @@ fun detectPitchHz(mono: FloatArray, sampleRate: Int): Double {
         lag++
     }
     if (bestCorr < 0.35) return 0.0
-    // Lag terkecil yang hampir sebaik puncak: cegah lompat sub-oktaf.
+    // Puncak lokal pertama yang hampir sebaik puncak tertinggi:
+    // cegah lompat sub-oktaf tanpa mengambil bahu kurva korelasi.
     var bestLag = -1
-    lag = minLag
-    while (lag <= maxLag) {
-        if (corrs[lag] >= bestCorr * 0.92) { bestLag = lag; break }
+    lag = minLag + 1
+    while (lag < maxLag) {
+        if (corrs[lag] >= bestCorr * 0.90 &&
+            corrs[lag] >= corrs[lag - 1] && corrs[lag] >= corrs[lag + 1]) {
+            bestLag = lag; break
+        }
         lag++
     }
     if (bestLag <= 0) return 0.0
